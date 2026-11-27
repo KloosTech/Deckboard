@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -165,16 +164,13 @@ fun SettingsScreen(
         }
     }
 
-    // At large font sizes three buttons no longer fit in the dialog footer; the test button moves into the form.
-    val largeText = LocalDensity.current.fontScale > 1.3f
-
     KDialog(
         onDismissRequest = onDismiss,
         title = tr("Connect to your Nextcloud server"),
         dismissOnBackPress = canDismiss,
         dismissOnClickOutside = false,
         actions = {
-            if (!largeText) testButton()
+            testButton()
             if (canDismiss) {
                 KButton(onClick = onDismiss, variant = KButtonVariant.Text) { KText(KompoundTheme.strings.cancel) }
             }
@@ -246,7 +242,6 @@ fun SettingsScreen(
                         supportingText = error,
                     )
                 }
-                if (largeText) testButton()
                 testResult?.let { ConnectionResult(it) }
             }
 
