@@ -17,13 +17,8 @@ appId: de.kloostech.deckboard
 - inputText: "Wandernde Karte"
 - pressKey: Enter
 - assertVisible: "Wandernde Karte"
-- longPressOn: "Wandernde Karte"
-- swipe:
-    start: 30%,30%
-    end: 85%,30%
-    duration: 1200
-- waitForAnimationToEnd
-- takeScreenshot: drag-result
+# Drag itself is done with `adb shell input draganddrop 200 805 1040 805 1500` (Maestro has no long-press drag);
+# run this flow up to here, drag, then verify the card sits in "Zwei" after a relaunch.
 # cleanup
 - tapOn: "Board-Optionen"
 - tapOn: "Board löschen"
