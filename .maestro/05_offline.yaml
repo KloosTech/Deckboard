@@ -1,0 +1,7 @@
+# Run with network disabled (adb shell svc wifi disable; svc data disable). App must show an error, not crash.
+appId: de.kloostech.deckboard
+---
+- launchApp
+- tapOn: "Boards aktualisieren"
+- waitForAnimationToEnd
+- takeScreenshot: offline

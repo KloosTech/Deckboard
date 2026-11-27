@@ -1,0 +1,29 @@
+# Settings dialog, About, board menu entries (share, activity) on a throwaway board.
+appId: de.kloostech.deckboard
+---
+- launchApp
+- tapOn: "Neues Board"
+- inputText: "MaestroMenus"
+- tapOn: "Erstellen"
+- tapOn: "MaestroMenus"
+- tapOn: "Board-Optionen"
+- tapOn: "Aktivität"
+- assertVisible: ".*Aktivität.*"
+- back
+- tapOn: "Board-Optionen"
+- tapOn: "Teilen"
+- waitForAnimationToEnd
+- takeScreenshot: share-dialog
+- back
+- tapOn: "Board-Optionen"
+- tapOn: "Board löschen"
+- tapOn: "Löschen"
+- tapOn: "Einstellungen"
+- assertVisible: "Mit deinem Nextcloud-Server verbinden"
+- scrollUntilVisible:
+    element: "Über Deckboard"
+- tapOn: "Über Deckboard"
+- assertVisible: ".*Nextcloud GmbH.*"
+- tapOn: "Open-Source-Lizenzen"
+- waitForAnimationToEnd
+- takeScreenshot: licenses

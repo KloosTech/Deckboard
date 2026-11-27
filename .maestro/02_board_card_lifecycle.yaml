@@ -1,0 +1,55 @@
+# Create board -> column -> card, edit card, comment, delete card, delete board.
+# Assumes logged in (run 01_login first). Only touches the board it creates.
+appId: de.kloostech.deckboard
+---
+- launchApp
+- tapOn: "Neues Board"
+- inputText: "MaestroFlow"
+- tapOn: "Erstellen"
+- tapOn: "MaestroFlow"
+- tapOn: "Erste Spalte hinzufügen"
+- inputText: "Todo"
+- tapOn: "Erstellen"
+- assertVisible: "TODO"
+- tapOn: "Karte hinzufügen"
+- inputText: "Karte Eins"
+- pressKey: Enter
+- assertVisible: "Karte Eins"
+- assertVisible: "1 Spalte · 1 Karte"
+# edit
+- tapOn: "Karte Eins"
+- tapOn: "Karte bearbeiten"
+- tapOn: "Karte Eins"
+- eraseText
+- inputText: "Karte Zwei"
+- tapOn:
+    below: "Beschreibung (Markdown)"
+- inputText: "Hallo **Welt**"
+- hideKeyboard
+- tapOn: "Later"
+- tapOn: "Speichern"
+- assertVisible: "Karte Zwei"
+- assertVisible: "Later"
+# comment
+- tapOn:
+    below: "Kommentar schreiben"
+- inputText: "Testkommentar"
+- hideKeyboard
+- tapOn: "Kommentieren"
+- assertVisible: "Testkommentar"
+- assertVisible: "Kommentare \\(1\\)"
+- tapOn: "Schließen"
+- assertVisible: "Karte Zwei"
+# delete card
+- tapOn: "Karte Zwei"
+- tapOn: "Karte löschen"
+- tapOn: "Löschen"
+- assertNotVisible: "Karte Zwei"
+- assertVisible: "1 Spalte · 0 Karten"
+# delete board
+- tapOn: "Board-Optionen"
+- tapOn: "Board löschen"
+- tapOn: "Löschen"
+- extendedWaitUntil:
+    visible: "Neues Board"
+- assertNotVisible: "MaestroFlow"

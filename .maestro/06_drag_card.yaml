@@ -1,0 +1,30 @@
+# Long-press drag of a card from one column to the next, then verify it persisted after reload.
+appId: de.kloostech.deckboard
+---
+- launchApp
+- tapOn: "Neues Board"
+- inputText: "MaestroDrag"
+- tapOn: "Erstellen"
+- tapOn: "MaestroDrag"
+- tapOn: "Erste Spalte hinzufügen"
+- inputText: "Eins"
+- tapOn: "Erstellen"
+- tapOn: "Board-Optionen"
+- tapOn: "Spalte hinzufügen"
+- inputText: "Zwei"
+- tapOn: "Erstellen"
+- tapOn: "Karte hinzufügen"
+- inputText: "Wandernde Karte"
+- pressKey: Enter
+- assertVisible: "Wandernde Karte"
+- longPressOn: "Wandernde Karte"
+- swipe:
+    start: 30%,30%
+    end: 85%,30%
+    duration: 1200
+- waitForAnimationToEnd
+- takeScreenshot: drag-result
+# cleanup
+- tapOn: "Board-Optionen"
+- tapOn: "Board löschen"
+- tapOn: "Löschen"

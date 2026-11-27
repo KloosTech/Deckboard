@@ -382,8 +382,10 @@ internal val GermanTranslations: Map<String, String> = mapOf(
         "Angemeldet als {user}. Tippe auf Speichern, um abzuschließen.",
     "Stack columns vertically" to
         "Spalten untereinander anordnen",
+    "Check your internet connection and try again." to
+        "Prüfe deine Internetverbindung und versuche es erneut.",
     "Test connection" to
-        "Verbindung testen",
+        "Testen",
     "That doesn't look like a web address. Try something like cloud.example.com." to
         "Das sieht nicht nach einer Webadresse aus. Versuche etwas wie cloud.example.com.",
     "The Deck app wasn't found on this server" to

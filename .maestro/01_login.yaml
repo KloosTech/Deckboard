@@ -1,0 +1,24 @@
+# Manual login with an app password. Env: NC_URL, NC_USER, NC_PASS
+appId: de.kloostech.deckboard
+---
+- clearState
+- launchApp
+- tapOn: "cloud.example.com"
+- inputText: ${NC_URL}
+- hideKeyboard
+- tapOn:
+    below: "Benutzername"
+- inputText: ${NC_USER}
+- hideKeyboard
+- tapOn:
+    below: "App-Passwort"
+- inputText: ${NC_PASS}
+- hideKeyboard
+- tapOn: "Testen"
+- extendedWaitUntil:
+    visible: "Verbunden.*"
+    timeout: 20000
+- tapOn: "Speichern"
+- extendedWaitUntil:
+    visible: "Einstellungen"
+    timeout: 15000

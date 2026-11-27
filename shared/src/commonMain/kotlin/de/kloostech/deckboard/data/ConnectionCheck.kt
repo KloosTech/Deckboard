@@ -173,7 +173,7 @@ suspend fun checkConnection(connection: DeckConnection): ConnectionReport {
     }
 }
 
-private fun describeNetworkError(e: Exception, server: String): ConnectionReport.Failure {
+internal fun describeNetworkError(e: Exception, server: String): ConnectionReport.Failure {
     val detail = (e.message ?: e::class.simpleName ?: tr("unknown error"))
     val lower = detail.lowercase()
     return when {

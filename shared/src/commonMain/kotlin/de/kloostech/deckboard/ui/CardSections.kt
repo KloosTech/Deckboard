@@ -1,5 +1,6 @@
 package de.kloostech.deckboard.ui
 
+import de.kloostech.deckboard.data.userMessage
 import de.kloostech.deckboard.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -105,7 +106,7 @@ fun CommentsSection(extras: CardExtras) {
     LaunchedEffect(Unit) {
         extras.comments()
             .onSuccess { comments = it }
-            .onFailure { error = it.message ?: tr("Couldn't load comments") }
+            .onFailure { error = it.userMessage(tr("Couldn't load comments")) }
         loaded = true
     }
 
@@ -131,7 +132,7 @@ fun CommentsSection(extras: CardExtras) {
                             scope.launch {
                                 extras.deleteComment(c.id)
                                     .onSuccess { comments = comments.filterNot { it.id == c.id } }
-                                    .onFailure { error = it.message ?: tr("Couldn't delete comment") }
+                                    .onFailure { error = it.userMessage(tr("Couldn't delete comment")) }
                             }
                         },
                         contentDescription = tr("Delete comment"),
@@ -158,7 +159,7 @@ fun CommentsSection(extras: CardExtras) {
                 scope.launch {
                     extras.postComment(text)
                         .onSuccess { comments = comments + it; draft = "" }
-                        .onFailure { error = it.message ?: tr("Couldn't post comment") }
+                        .onFailure { error = it.userMessage(tr("Couldn't post comment")) }
                     posting = false
                 }
             },

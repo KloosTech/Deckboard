@@ -1,5 +1,6 @@
 package de.kloostech.deckboard
 
+import de.kloostech.deckboard.data.userMessage
 import de.kloostech.deckboard.i18n.tr
 import de.kloostech.deckboard.data.ActivityEntry
 import de.kloostech.deckboard.data.AssignedUser
@@ -531,7 +532,7 @@ class AppViewModel(
                     selectBoard(board.id)
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(boardsError = error.message ?: tr("Failed to create board")) }
+                    _state.update { it.copy(boardsError = error.userMessage(tr("Failed to create board"))) }
                 }
         }
     }
@@ -579,7 +580,7 @@ class AppViewModel(
                     }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(stacksError = error.message ?: tr("Failed to create card")) }
+                    _state.update { it.copy(stacksError = error.userMessage(tr("Failed to create card"))) }
                 }
         }
     }
@@ -602,7 +603,7 @@ class AppViewModel(
                     }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(boardsError = error.message ?: tr("Failed to delete board")) }
+                    _state.update { it.copy(boardsError = error.userMessage(tr("Failed to delete board"))) }
                 }
         }
     }
@@ -620,7 +621,7 @@ class AppViewModel(
         scope.launch {
             runCatching { client.updateBoard(boardId, board.title, color, board.archived) }
                 .onFailure { error ->
-                    _state.update { it.copy(boardsError = error.message ?: tr("Failed to change board color")) }
+                    _state.update { it.copy(boardsError = error.userMessage(tr("Failed to change board color"))) }
                     loadBoards()
                 }
         }
@@ -642,7 +643,7 @@ class AppViewModel(
                 }
                 .onFailure { error ->
                     _state.update {
-                        it.copy(boardsLoading = false, boardsError = error.message ?: tr("Failed to load boards"))
+                        it.copy(boardsLoading = false, boardsError = error.userMessage(tr("Failed to load boards")))
                     }
                 }
         }
@@ -702,7 +703,7 @@ class AppViewModel(
                 .onFailure { error ->
                     _state.update {
                         if (it.selectedBoardId == boardId) {
-                            it.copy(stacksLoading = false, stacksError = error.message ?: tr("Failed to load stacks"))
+                            it.copy(stacksLoading = false, stacksError = error.userMessage(tr("Failed to load stacks")))
                         } else it
                     }
                 }
