@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -142,31 +143,38 @@ fun SettingsScreen(
 
     if (showAbout) AboutDialog(onDismiss = { showAbout = false })
 
+    val testButton: @Composable () -> Unit = {
+        KButton(
+            onClick = {
+                testing = true
+                testResult = null
+                scope.launch {
+                    testResult = checkConnection(DeckConnection(normalizedUrl!!.url, username.value.trim(), appPassword.value))
+                    testing = false
+                }
+            },
+            variant = KButtonVariant.Outlined,
+            enabled = credentialsValid && !testing,
+            loading = testing,
+        ) {
+            when (testResult) {
+                is ConnectionReport.Success -> KIcon(KIcons.Check, tr("Connection works"), tint = DeckSuccess)
+                is ConnectionReport.Failure -> KIcon(KIcons.Error, tr("Connection failed"), tint = DeckError)
+                null -> KText(tr("Test connection"))
+            }
+        }
+    }
+
+    // At large font sizes three buttons no longer fit in the dialog footer; the test button moves into the form.
+    val largeText = LocalDensity.current.fontScale > 1.3f
+
     KDialog(
         onDismissRequest = onDismiss,
         title = tr("Connect to your Nextcloud server"),
         dismissOnBackPress = canDismiss,
         dismissOnClickOutside = false,
         actions = {
-            KButton(
-                onClick = {
-                    testing = true
-                    testResult = null
-                    scope.launch {
-                        testResult = checkConnection(DeckConnection(normalizedUrl!!.url, username.value.trim(), appPassword.value))
-                        testing = false
-                    }
-                },
-                variant = KButtonVariant.Outlined,
-                enabled = credentialsValid && !testing,
-                loading = testing,
-            ) {
-                when (testResult) {
-                    is ConnectionReport.Success -> KIcon(KIcons.Check, tr("Connection works"), tint = DeckSuccess)
-                    is ConnectionReport.Failure -> KIcon(KIcons.Error, tr("Connection failed"), tint = DeckError)
-                    null -> KText(tr("Test connection"))
-                }
-            }
+            if (!largeText) testButton()
             if (canDismiss) {
                 KButton(onClick = onDismiss, variant = KButtonVariant.Text) { KText(KompoundTheme.strings.cancel) }
             }
@@ -238,6 +246,7 @@ fun SettingsScreen(
                         supportingText = error,
                     )
                 }
+                if (largeText) testButton()
                 testResult?.let { ConnectionResult(it) }
             }
 

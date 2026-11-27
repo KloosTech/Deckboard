@@ -58,6 +58,7 @@ Package / bundle ID: `de.kloostech.deckboard`.
 - Desktop/JVM: `./gradlew :shared:jvmTest` (the API integration test needs a real Nextcloud Deck server)
 - Android host: `./gradlew :shared:testAndroidHostTest`
 - iOS: `./gradlew :shared:iosSimulatorArm64Test`
+- Android UI (Maestro): flows in [`.maestro`](./.maestro), see its README
 
 ## License
 
