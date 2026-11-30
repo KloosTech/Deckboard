@@ -38,6 +38,7 @@
         <activity
                 android:name=".widget.WidgetConfigActivity"
                 android:exported="true"
+                android:taskAffinity=""
                 android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
@@ -47,6 +48,7 @@
         <activity
                 android:name=".widget.QuickAddActivity"
                 android:exported="false"
+                android:taskAffinity=""
                 android:excludeFromRecents="true"
                 android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     </application>
