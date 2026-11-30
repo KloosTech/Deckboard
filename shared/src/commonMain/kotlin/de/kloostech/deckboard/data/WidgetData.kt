@@ -3,6 +3,7 @@ package de.kloostech.deckboard.data
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -92,6 +93,36 @@ class WidgetRepository(connection: DeckConnection) {
         client.close()
     }
 
+    /** Marks a card done or open. Deck's card PUT has no partial update, so the card is read first and sent back whole. */
+    suspend fun setCardDone(boardId: Int, cardId: Int, done: Boolean) {
+        try {
+            val (stack, card) = client.getStacks(boardId).firstNotNullOfOrNull { st -> st.cards.firstOrNull { it.id == cardId }?.let { st to it } }
+                ?: throw DeckApiException(404, "Card $cardId not found")
+            client.updateCard(
+                boardId = boardId,
+                stackId = stack.id,
+                cardId = card.id,
+                title = card.title,
+                description = card.description,
+                type = card.type ?: "plain",
+                order = card.order ?: 0,
+                duedate = card.duedate,
+                archived = card.archived,
+                done = if (done) Clock.System.now().toString() else null,
+            )
+        } finally {
+            client.close()
+        }
+    }
+
+    suspend fun addCard(boardId: Int, stackId: Int, title: String) {
+        try {
+            client.createCard(boardId, stackId, title.trim())
+        } finally {
+            client.close()
+        }
+    }
+
     /** Boards and, per board, columns the widget picker offers. */
     suspend fun boards(): List<Board> = try {
         client.getBoards().filterNot { it.archived }.filter { it.deletedAt == 0L }
@@ -99,6 +130,20 @@ class WidgetRepository(connection: DeckConnection) {
         client.close()
     }
 }
+
+/** [content] with one card flipped to [done], for showing the tap at once while the server call runs. */
+fun WidgetContent.withCardDone(cardId: Int, done: Boolean): WidgetContent = copy(
+    columns = columns.map { column ->
+        column.copy(
+            cards = column.cards.map { card ->
+                if (card.id == cardId) card.copy(done = done, overdue = card.overdue && !done) else card
+            },
+        )
+    },
+)
+
+/** Column new cards from the widget go into: the shown column, else the first one of the board. */
+fun WidgetContent.quickAddColumnId(): Int? = columns.firstOrNull()?.id
 
 /** Platform hooks the shared UI calls into. Android sets these; other platforms leave them empty. */
 object WidgetBridge {

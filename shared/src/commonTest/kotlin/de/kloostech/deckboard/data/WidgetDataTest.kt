@@ -59,4 +59,20 @@ class WidgetDataTest {
         assertEquals(null, widgetContentFromJson("not json"))
         assertNotNull(widgetTargetFromJson("{\"boardId\":1}"))
     }
+
+    @Test
+    fun flippingDoneShowsAtOnceAndClearsOverdue() {
+        val content = buildWidgetContent(board, stacks, WidgetTarget(7), now)
+        val flipped = content.withCardDone(10, true)
+        assertTrue(flipped.columns[0].cards.first { it.id == 10 }.done)
+        assertFalse(flipped.columns[0].cards.first { it.id == 10 }.overdue)
+        assertEquals(content.columns[1], flipped.columns[1])
+        assertFalse(flipped.withCardDone(10, false).columns[0].cards.first { it.id == 10 }.done)
+    }
+
+    @Test
+    fun quickAddGoesToFirstShownColumn() {
+        assertEquals(1, buildWidgetContent(board, stacks, WidgetTarget(7), now).quickAddColumnId())
+        assertEquals(2, buildWidgetContent(board, stacks, WidgetTarget(7, 2), now).quickAddColumnId())
+    }
 }

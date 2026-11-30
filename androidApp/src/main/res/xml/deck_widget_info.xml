@@ -8,6 +8,7 @@
     android:minResizeHeight="110dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
+    android:previewLayout="@layout/widget_preview"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:configure="de.kloostech.deckboard.widget.WidgetConfigActivity"
     android:widgetCategory="home_screen"

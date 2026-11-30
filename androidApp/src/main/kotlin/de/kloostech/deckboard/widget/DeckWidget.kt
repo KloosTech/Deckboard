@@ -19,6 +19,7 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -52,8 +53,13 @@ import de.kloostech.deckboard.MainActivity
 import de.kloostech.deckboard.R
 import de.kloostech.deckboard.data.AndroidAppContext
 import de.kloostech.deckboard.data.WidgetCard
+import de.kloostech.deckboard.data.DeckSettingsStore
 import de.kloostech.deckboard.data.WidgetContent
+import de.kloostech.deckboard.data.WidgetRepository
+import de.kloostech.deckboard.data.withCardDone
+import kotlin.coroutines.cancellation.CancellationException
 import de.kloostech.deckboard.i18n.WidgetStrings
+import de.kloostech.deckboard.i18n.tr
 import kotlin.time.Instant
 
 /** Cards of a board, or of one column, on the home screen, grouped by column. */
@@ -103,6 +109,35 @@ class DeckWidgetReceiver : GlanceAppWidgetReceiver() {
         super.onDeleted(context, appWidgetIds)
         val store = WidgetStore(context)
         appWidgetIds.forEach(store::remove)
+    }
+}
+
+private val BoardIdKey = ActionParameters.Key<Int>("boardId")
+private val CardIdKey = ActionParameters.Key<Int>("cardId")
+private val DoneKey = ActionParameters.Key<Boolean>("done")
+
+/** Checkbox tap: shows the new state at once, tells the server, then refreshes so a failure puts the old state back. */
+class ToggleDoneAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val boardId = parameters[BoardIdKey] ?: return
+        val cardId = parameters[CardIdKey] ?: return
+        val done = parameters[DoneKey] ?: return
+        AndroidAppContext.init(context)
+        val store = WidgetStore(context)
+        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+        store.content(appWidgetId)?.let { store.setContent(appWidgetId, it.withCardDone(cardId, done)) }
+        DeckWidget.redraw(context, glanceId)
+        val connection = DeckSettingsStore().connection.value
+        if (connection.isConfigured) {
+            try {
+                WidgetRepository(connection).setCardDone(boardId, cardId, done)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The refresh below shows what the server really has.
+            }
+        }
+        WidgetScheduler.refreshNow(context)
     }
 }
 
@@ -159,6 +194,22 @@ private fun Header(context: Context, content: WidgetContent?) {
             maxLines = 1,
             style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),
         )
+        if (content != null) {
+            val column = content.columns.firstOrNull()
+            if (column != null) {
+                val add = Intent(context, QuickAddActivity::class.java)
+                    .setData(Uri.parse("deckboard://add/${content.boardId}/${column.id}"))
+                    .putExtra(QuickAddActivity.EXTRA_BOARD_ID, content.boardId)
+                    .putExtra(QuickAddActivity.EXTRA_STACK_ID, column.id)
+                    .putExtra(QuickAddActivity.EXTRA_COLUMN_TITLE, column.title)
+                Image(
+                    ImageProvider(R.drawable.ic_widget_add),
+                    contentDescription = tr("New Card"),
+                    modifier = GlanceModifier.size(36.dp).padding(8.dp).clickable(actionStartActivity(add)),
+                    colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant),
+                )
+            }
+        }
         Image(
             ImageProvider(R.drawable.ic_widget_refresh),
             contentDescription = WidgetStrings.refresh,
@@ -206,6 +257,17 @@ private fun CardRow(context: Context, boardId: Int, card: WidgetCard) {
         GlanceModifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).clickable(openAction(context, boardId, card.id)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Image(
+            ImageProvider(if (card.done) R.drawable.ic_widget_check_on else R.drawable.ic_widget_check_off),
+            contentDescription = null,
+            modifier = GlanceModifier.size(28.dp).padding(5.dp).clickable(
+                actionRunCallback<ToggleDoneAction>(
+                    actionParametersOf(BoardIdKey to boardId, CardIdKey to card.id, DoneKey to !card.done),
+                ),
+            ),
+            colorFilter = ColorFilter.tint(if (card.done) GlanceTheme.colors.primary else GlanceTheme.colors.onSurfaceVariant),
+        )
+        Spacer(GlanceModifier.width(6.dp))
         card.labelColors.take(3).forEach { hex ->
             val color = parseColor(hex)
             if (color != null) {
