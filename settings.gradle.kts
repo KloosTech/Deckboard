@@ -2,10 +2,6 @@ rootProject.name = "deckboard"
 
 pluginManagement {
     repositories {
-        // Kompound Gradle plugin until it is on the Plugin Portal / Maven Central.
-        mavenLocal {
-            content { includeGroup("tech.kloos.kompound") }
-        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")
@@ -23,10 +19,6 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        // Kompound (drag & drop) until it is on Maven Central.
-        mavenLocal {
-            content { includeGroup("tech.kloos.kompound") }
-        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")
