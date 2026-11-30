@@ -63,6 +63,13 @@ class DeckSettingsStore(
     /** Small-screen preference: stack a board's columns vertically instead of paging sideways. */
     val verticalColumns: StateFlow<Boolean> = _verticalColumns.asStateFlow()
 
+    private val _widgetRefreshMinutes = MutableStateFlow(
+        settings[KEY_WIDGET_REFRESH_MINUTES, MIN_WIDGET_REFRESH_MINUTES].coerceIn(MIN_WIDGET_REFRESH_MINUTES, MAX_WIDGET_REFRESH_MINUTES),
+    )
+
+    /** How often Android home-screen widgets refresh by themselves, in minutes. */
+    val widgetRefreshMinutes: StateFlow<Int> = _widgetRefreshMinutes.asStateFlow()
+
     private val _defaultColumns = MutableStateFlow(loadDefaultColumns())
     val defaultColumns: StateFlow<DefaultColumns> = _defaultColumns.asStateFlow()
 
@@ -122,6 +129,12 @@ class DeckSettingsStore(
         _verticalColumns.value = enabled
     }
 
+    fun saveWidgetRefreshMinutes(minutes: Int) {
+        val clamped = minutes.coerceIn(MIN_WIDGET_REFRESH_MINUTES, MAX_WIDGET_REFRESH_MINUTES)
+        settings[KEY_WIDGET_REFRESH_MINUTES] = clamped
+        _widgetRefreshMinutes.value = clamped
+    }
+
     private fun loadDefaultColumns(): DefaultColumns {
         val raw = settings[KEY_DEFAULT_COLUMNS, ""]
         val titles = raw.split(COLUMN_DELIMITER).map { it.trim() }.filter { it.isNotEmpty() }
@@ -142,6 +155,7 @@ class DeckSettingsStore(
         const val KEY_POLLING_INTERVAL = "polling_interval_seconds"
         const val KEY_DEFAULT_COLUMNS = "default_columns"
         const val KEY_VERTICAL_COLUMNS = "vertical_columns"
+        const val KEY_WIDGET_REFRESH_MINUTES = "widget_refresh_minutes"
         const val COLUMN_DELIMITER = "\n"
     }
 }

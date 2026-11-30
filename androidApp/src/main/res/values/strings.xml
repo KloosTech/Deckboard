@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Deckboard</string>
+    <string name="widget_name">Deckboard cards</string>
+    <string name="widget_description">Cards of a board or a single column</string>
 </resources>

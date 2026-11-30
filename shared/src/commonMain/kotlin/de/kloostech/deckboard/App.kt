@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import de.kloostech.deckboard.data.DeckCard
 import de.kloostech.deckboard.data.DeckSettingsStore
 import de.kloostech.deckboard.data.DeckUser
+import de.kloostech.deckboard.data.OpenRequests
 import de.kloostech.deckboard.ui.ActivityDialog
 import de.kloostech.deckboard.ui.CardExtras
 import de.kloostech.deckboard.ui.ShareBoardDialog
@@ -62,6 +64,16 @@ fun App(viewModel: AppViewModel, modifier: Modifier = Modifier) {
         // Single-pane (phone) navigation: which pane is showing. Irrelevant in wide layout,
         // where both panes are always visible side by side.
         var showingBoardOnCompact by remember { mutableStateOf(false) }
+
+        // A widget tap (or link) asks to open a board and maybe one card; the card shows once its column has loaded.
+        val openRequest by OpenRequests.pending.collectAsState()
+        LaunchedEffect(openRequest) {
+            val request = openRequest ?: return@LaunchedEffect
+            viewModel.open(request)
+            showingBoardOnCompact = true
+            request.cardId?.let { selectedCardId = it }
+            OpenRequests.consume(request)
+        }
 
         // background() before safeDrawingPadding() so the dark background still bleeds full
         // edge-to-edge under the system bars — only the content inside gets inset from them.
@@ -211,6 +223,8 @@ fun App(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 onSaveDefaultColumns = viewModel::updateDefaultColumns,
                 verticalColumns = state.verticalColumns,
                 onSaveVerticalColumns = viewModel::updateVerticalColumns,
+                widgetRefreshMinutes = state.widgetRefreshMinutes,
+                onSaveWidgetRefreshMinutes = viewModel::updateWidgetRefreshMinutes,
             )
         }
 

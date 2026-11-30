@@ -24,7 +24,9 @@ import de.kloostech.deckboard.data.LoginFlowClient
 import de.kloostech.deckboard.data.LoginFlowException
 import de.kloostech.deckboard.getPlatform
 import kotlinx.coroutines.Job
+import de.kloostech.deckboard.data.MAX_WIDGET_REFRESH_MINUTES
 import de.kloostech.deckboard.data.MIN_POLL_INTERVAL_SECONDS
+import de.kloostech.deckboard.data.MIN_WIDGET_REFRESH_MINUTES
 import de.kloostech.deckboard.data.NormalizedServerUrl
 import de.kloostech.deckboard.data.checkConnection
 import de.kloostech.deckboard.data.normalizeServerUrl
@@ -73,6 +75,8 @@ fun SettingsScreen(
     onSaveDefaultColumns: (List<String>) -> Unit = {},
     verticalColumns: Boolean = false,
     onSaveVerticalColumns: (Boolean) -> Unit = {},
+    widgetRefreshMinutes: Int = MIN_WIDGET_REFRESH_MINUTES,
+    onSaveWidgetRefreshMinutes: (Int) -> Unit = {},
 ) {
     val form = rememberKFormState()
     var pollingOn by remember { mutableStateOf(pollingEnabled) }
@@ -92,6 +96,12 @@ fun SettingsScreen(
         form, "interval", pollingIntervalSeconds.toString(),
         KValidators.check(tr("Use {min} to {max} seconds.", "min" to MIN_POLL_INTERVAL_SECONDS, "max" to MAX_POLL_INTERVAL_SECONDS)) {
             !pollingOn || it.trim().toIntOrNull() in MIN_POLL_INTERVAL_SECONDS..MAX_POLL_INTERVAL_SECONDS
+        },
+    )
+    val widgetInterval = rememberKField(
+        form, "widgetInterval", widgetRefreshMinutes.toString(),
+        KValidators.check(tr("Use {min} to {max} minutes.", "min" to MIN_WIDGET_REFRESH_MINUTES, "max" to MAX_WIDGET_REFRESH_MINUTES)) {
+            it.trim().toIntOrNull() in MIN_WIDGET_REFRESH_MINUTES..MAX_WIDGET_REFRESH_MINUTES
         },
     )
     var columnsText by remember { mutableStateOf(defaultColumnTitles.joinToString("\n")) }
@@ -179,6 +189,9 @@ fun SettingsScreen(
                 onSavePolling(pollingOn, interval.value.trim().toIntOrNull() ?: MIN_POLL_INTERVAL_SECONDS)
                 onSaveDefaultColumns(columnsText.split("\n"))
                 onSaveVerticalColumns(stackVertically)
+                if (getPlatform().supportsWidgets) {
+                    onSaveWidgetRefreshMinutes(widgetInterval.value.trim().toIntOrNull() ?: MIN_WIDGET_REFRESH_MINUTES)
+                }
             })
         },
     ) {
@@ -262,6 +275,23 @@ fun SettingsScreen(
                             value, onChange,
                             Modifier.fillMaxWidth(),
                             label = tr("Interval (seconds, min {min})", "min" to MIN_POLL_INTERVAL_SECONDS),
+                            isError = error != null,
+                            supportingText = error,
+                        )
+                    }
+                }
+            }
+
+            if (getPlatform().supportsWidgets) {
+                KFieldGroup(
+                    title = tr("Widget"),
+                    description = tr("Home-screen widgets refresh by themselves this often. Android runs them at most every 15 minutes."),
+                ) {
+                    KFormField(widgetInterval, Modifier.fillMaxWidth(), showError = false) { value, onChange, error ->
+                        KNumberField(
+                            value, onChange,
+                            Modifier.fillMaxWidth(),
+                            label = tr("Interval (minutes, min {min})", "min" to MIN_WIDGET_REFRESH_MINUTES),
                             isError = error != null,
                             supportingText = error,
                         )

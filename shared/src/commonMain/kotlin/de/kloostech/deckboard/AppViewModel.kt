@@ -15,7 +15,11 @@ import de.kloostech.deckboard.data.DeckUser
 import de.kloostech.deckboard.data.DeckSettingsStore
 import de.kloostech.deckboard.data.DefaultColumns
 import de.kloostech.deckboard.data.Label
+import de.kloostech.deckboard.data.MAX_WIDGET_REFRESH_MINUTES
 import de.kloostech.deckboard.data.MIN_POLL_INTERVAL_SECONDS
+import de.kloostech.deckboard.data.MIN_WIDGET_REFRESH_MINUTES
+import de.kloostech.deckboard.data.OpenRequest
+import de.kloostech.deckboard.data.WidgetBridge
 import de.kloostech.deckboard.data.PollingSettings
 import de.kloostech.deckboard.data.Sharee
 import de.kloostech.deckboard.data.Stack
@@ -57,6 +61,8 @@ data class AppUiState(
     val pollingIntervalSeconds: Int = 30,
     /** On small screens, show a board's columns stacked vertically instead of side by side. */
     val verticalColumns: Boolean = false,
+    /** How often Android home-screen widgets refresh by themselves, in minutes. */
+    val widgetRefreshMinutes: Int = MIN_WIDGET_REFRESH_MINUTES,
     /** Column titles auto-created, in order, on every new board. */
     val defaultColumnTitles: List<String> = emptyList(),
     /** True while a card detail dialog has its edit form open. The poll loop skips ticks while
@@ -95,6 +101,7 @@ class AppViewModel(
                 pollingIntervalSeconds = polling.intervalSeconds,
                 defaultColumnTitles = settingsStore.defaultColumns.value.titles,
                 verticalColumns = settingsStore.verticalColumns.value,
+                widgetRefreshMinutes = settingsStore.widgetRefreshMinutes.value,
             )
         }
         if (connection.isConfigured) {
@@ -196,6 +203,19 @@ class AppViewModel(
     fun updateVerticalColumns(enabled: Boolean) {
         settingsStore.saveVerticalColumns(enabled)
         _state.update { it.copy(verticalColumns = enabled) }
+    }
+
+    fun updateWidgetRefreshMinutes(minutes: Int) {
+        val clamped = minutes.coerceIn(MIN_WIDGET_REFRESH_MINUTES, MAX_WIDGET_REFRESH_MINUTES)
+        if (clamped == _state.value.widgetRefreshMinutes) return
+        settingsStore.saveWidgetRefreshMinutes(clamped)
+        _state.update { it.copy(widgetRefreshMinutes = clamped) }
+        WidgetBridge.onRefreshIntervalChanged?.invoke()
+    }
+
+    /** Opens the board (and card, once its column has loaded) a widget tap or link points at. */
+    fun open(request: OpenRequest) {
+        selectBoard(request.boardId)
     }
 
     /** Card detail dialog reports its edit-mode transitions here so the poll loop can pause. */

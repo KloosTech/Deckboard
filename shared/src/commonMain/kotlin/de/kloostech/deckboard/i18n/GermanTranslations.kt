@@ -468,4 +468,36 @@ internal val GermanTranslations: Map<String, String> = mapOf(
         "{count} erledigt",
     "{count} boards" to
         "{count} Boards",
+    "Use {min} to {max} minutes." to
+        "Nutze {min} bis {max} Minuten.",
+    "Widget" to
+        "Widget",
+    "Home-screen widgets refresh by themselves this often. Android runs them at most every 15 minutes." to
+        "Widgets auf dem Startbildschirm aktualisieren sich in diesem Abstand selbst. Android erlaubt höchstens alle 15 Minuten.",
+    "Interval (minutes, min {min})" to
+        "Intervall (Minuten, mind. {min})",
+    "Choose a board" to
+        "Board auswählen",
+    "Back" to
+        "Zurück",
+    "Whole board" to
+        "Ganzes Board",
+    "All columns, grouped by column" to
+        "Alle Spalten, nach Spalte gruppiert",
+    "Only this column" to
+        "Nur diese Spalte",
+    "Tap to choose a board." to
+        "Tippe, um ein Board zu wählen.",
+    "Sign in to Deckboard to show cards." to
+        "Melde dich in Deckboard an, um Karten zu zeigen.",
+    "Sign in to Deckboard to refresh." to
+        "Melde dich in Deckboard an, um zu aktualisieren.",
+    "Sign in to Deckboard first." to
+        "Melde dich zuerst in Deckboard an.",
+    "Couldn't refresh. Showing the last data." to
+        "Aktualisieren fehlgeschlagen. Zeige die letzten Daten.",
+    "Loading…" to
+        "Lädt…",
+    "No cards" to
+        "Keine Karten",
 )

@@ -1,0 +1,4 @@
+<resources>
+    <string name="widget_name">Deckboard-Karten</string>
+    <string name="widget_description">Karten eines Boards oder einer einzelnen Spalte</string>
+</resources>
